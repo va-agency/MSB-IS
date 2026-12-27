@@ -16,13 +16,20 @@ const CONFIG = {
 /*********************************************************/
 
 function doGet() {
-  const t = HtmlService.createTemplateFromFile('Index');
-  t.cfgJson = JSON.stringify({
-    name: CONFIG.EVENT_NAME, info: CONFIG.EVENT_INFO, departments: CONFIG.DEPARTMENTS
-  }).replace(/</g, '\\u003c');
-  return t.evaluate()
-    .setTitle('Check-in | ' + CONFIG.EVENT_NAME)
-    .addMetaTag('viewport', 'width=device-width, initial-scale=1');
+  return ContentService.createTextOutput('API check-in đang hoạt động.');
+}
+
+/** Trang trên GitHub gửi dữ liệu vào đây */
+function doPost(e) {
+  let result;
+  try {
+    result = checkIn(JSON.parse(e.postData.contents));
+  } catch (err) {
+    console.error(err);
+    result = fail('Có lỗi hệ thống, vui lòng thử lại.');
+  }
+  return ContentService.createTextOutput(JSON.stringify(result))
+    .setMimeType(ContentService.MimeType.JSON);
 }
 
 /** Được trang web gọi khi bấm nút Check-in */
